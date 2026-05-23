@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Macroeconomia Global 2026</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Segoe UI',Tahoma,sans-serif;
+            background:#f4f6f9;
+            color:#333;
+            padding:20px 15px;
+        }
+
+        .header{
+            text-align:center;
+            margin-bottom:10px;
+        }
+
+        .header h1{
+            color:#2c3e50;
+            font-size:2rem;
+        }
+
+        /* =========================
+           RELÓGIOS
+        ========================== */
+
+        .clock-box{
+            display:flex;
+            justify-content:center;
+            gap:20px;
+            flex-wrap:wrap;
+            margin-bottom:25px;
+        }
+
+        .clock-item{
+            background:white;
+            padding:14px 20px;
+            border-radius:12px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.05);
+            min-width:280px;
+            text-align:center;
+        }
+
+        .clock-label{
+            display:block;
+            font-size:0.85rem;
+            color:#7f8c8d;
+            margin-bottom:8px;
+            font-weight:bold;
+        }
+
+        #relogioAtual,
+        #ultimaAtualizacao{
+            font-size:1rem;
+            font-weight:bold;
+            color:#2c3e50;
+        }
+
+        /* =========================
+           STATUS
+        ========================== */
+
+        .status-bar{
+            background:linear-gradient(135deg,#d1ecf1,#b8ecff);
+            color:#0c5460;
+            padding:14px;
+            border-radius:10px;
+            text-align:center;
+            margin:0 auto 25px;
+            font-weight:bold;
+            max-width:1400px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* =========================
+           KPI
+        ========================== */
+
+        .cards-kpi{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:15px;
+            margin-bottom:25px;
+            max-width:1400px;
+            margin-left:auto;
+            margin-right:auto;
+        }
+
+        .kpi{
+            background:white;
+            border-radius:14px;
+            padding:18px;
+            text-align:center;
+            box-shadow:0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .kpi h3{
+            margin-bottom:10px;
+            color:#7f8c8d;
+            font-size:0.9rem;
+        }
+
+        .kpi .valor{
+            font-size:1.2rem;
+            font-weight:bold;
+        }
+
+        .alta{
+            color:#27ae60;
+        }
+
+        .baixa{
+            color:#e74c3c;
+        }
+
+        /* =========================
+           GRID
+        ========================== */
+
+        .dashboard-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:20px;
+            max-width:1400px;
+            margin:0 auto;
+        }
+
+        .card{
+            background:#fff;
+            padding:22px;
+            border-radius:14px;
+            box-shadow:0 4px 14px rgba(0,0,0,0.06);
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-4px);
+        }
+
+        .card.full-width{
+            grid-column:1 / -1;
+        }
+
+        h2{
+            font-size:1.1rem;
+            color:#2c3e50;
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        /* =========================
+           GRÁFICOS
+        ========================== */
+
+        .chart-container{
+            position:relative;
+            width:100%;
+            height:40vh;
+            min-height:280px;
+            max-height:500px;
+        }
+
+        /* =========================
+           FILTROS
+        ========================== */
+
+        .time-filters{
+            display:flex;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-bottom:20px;
+        }
+
+        .time-filters button{
+            padding:10px 16px;
+            border:none;
+            border-radius:30px;
+            background:#ecf0f1;
+            cursor:pointer;
+            font-size:13px;
+            font-weight:bold;
+            transition:0.3s;
+        }
+
+        .time-filters button:hover{
+            background:#d6eaf8;
+        }
+
+        .time-filters button.active{
+            background:#2980b9;
+            color:#fff;
+        }
+
+        /* =========================
+           RESPONSIVO
+        ========================== */
+
+        @media(max-width:1024px){
+
+            .dashboard-grid{
+                grid-template-columns:1fr;
+            }
+
+            .cards-kpi{
+                grid-template-columns:1fr 1fr;
+            }
+
+            .chart-container{
+                height:38vh;
+            }
+
+        }
+
+        @media(max-width:768px){
+
+            .chart-container{
+                height:320px;
+            }
+
+            .card{
+                padding:16px;
+            }
+
+            h2{
+                font-size:1rem;
+            }
+
+        }
+
+        @media(max-width:480px){
+
+            .chart-container{
+                height:260px;
+            }
+
+            .time-filters button{
+                padding:8px 10px;
+                font-size:11px;
+            }
+
+            .clock-item{
+                min-width:100%;
+            }
+
+            .cards-kpi{
+                grid-template-columns:1fr;
+            }
+
+            .header h1{
+                font-size:1.5rem;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <div class="header">
+        <h1>🌍 Dashboard Macroeconomia Global 2026</h1>
+    </div>
+
+    <!-- RELÓGIOS -->
+
+    <div class="clock-box">
+
+        <div class="clock-item">
+
+            <span class="clock-label">
+                🕒 Horário Atual
+            </span>
+
+            <span id="relogioAtual">
+                --/--/---- --:--:--
+            </span>
+
+        </div>
+
+        <div class="clock-item">
+
+            <span class="clock-label">
+                🔄 Última Atualização API
+            </span>
+
+            <span id="ultimaAtualizacao">
+                Aguardando dados...
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- STATUS -->
+
+    <div id="status" class="status-bar">
+        ⏳ Sincronizando dados...
+    </div>
+
+    <!-- KPI -->
+
+    <div class="cards-kpi">
+
+        <div class="kpi">
+            <h3>Dólar USD</h3>
+            <div id="usdKpi" class="valor">--</div>
+        </div>
+
+        <div class="kpi">
+            <h3>Euro EUR</h3>
+            <div id="eurKpi" class="valor">--</div>
+        </div>
+
+        <div class="kpi">
+            <h3>Libra GBP</h3>
+            <div id="gbpKpi" class="valor">--</div>
+        </div>
+
+        <div class="kpi">
+            <h3>Iene JPY</h3>
+            <div id="jpyKpi" class="valor">--</div>
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div class="dashboard-grid">
+
+        <!-- CAMBIO -->
+
+        <div class="card full-width">
+
+            <h2>💱 Câmbio Dinâmico vs Real (BRL)</h2>
+
+            <div class="time-filters" id="botoesFiltro">
+
+                <button onclick="puxarDados(7, this)">
+                    1 Semana
+                </button>
+
+                <button onclick="puxarDados(30, this)" class="active">
+                    1 Mês
+                </button>
+
+                <button onclick="puxarDados(90, this)">
+                    3 Meses
+                </button>
+
+                <button onclick="puxarDados(365, this)">
+                    1 Ano
+                </button>
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="chartCambio"></canvas>
+            </div>
+
+        </div>
+
+        <!-- PIB -->
+
+        <div class="card">
+
+            <h2>📈 PIB Global (Tri US$)</h2>
+
+            <div class="chart-container">
+                <canvas id="chartPIB"></canvas>
+            </div>
+
+        </div>
+
+        <!-- TRANSAÇÕES -->
+
+        <div class="card">
+
+            <h2>🚢 Transações Correntes (Bi US$)</h2>
+
+            <div class="chart-container">
+                <canvas id="chartBalanca"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // =========================
+        // RELÓGIO
+        // =========================
+
+        function atualizarRelogio(){
+
+            const agora = new Date();
+
+            document.getElementById('relogioAtual').innerText =
+                agora.toLocaleString('pt-BR');
+
+        }
+
+        setInterval(atualizarRelogio,1000);
+
+        atualizarRelogio();
+
+        // =========================
+        // ANO
+        // =========================
+
+        const ano = new Date().getFullYear();
+
+        const labels = [
+            String(ano-2),
+            String(ano-1),
+            String(ano)+" (Vigente)"
+        ];
+
+        // =========================
+        // CAMBIO
+        // =========================
+
+        const ctxCambio =
+            document.getElementById('chartCambio').getContext('2d');
+
+        let chartCambio = new Chart(ctxCambio,{
+
+            type:'line',
+
+            data:{
+
+                labels:[],
+
+                datasets:[
+
+                    {
+                        label:'USD',
+                        data:[],
+                        borderColor:'#27ae60',
+                        backgroundColor:'#27ae6033',
+                        borderWidth:3,
+                        tension:0.4
+                    },
+
+                    {
+                        label:'EUR',
+                        data:[],
+                        borderColor:'#2980b9',
+                        backgroundColor:'#2980b933',
+                        borderWidth:3,
+                        tension:0.4
+                    },
+
+                    {
+                        label:'GBP',
+                        data:[],
+                        borderColor:'#8e44ad',
+                        backgroundColor:'#8e44ad33',
+                        borderWidth:3,
+                        tension:0.4
+                    },
+
+                    {
+                        label:'JPY',
+                        data:[],
+                        borderColor:'#f39c12',
+                        backgroundColor:'#f39c1233',
+                        borderWidth:3,
+                        tension:0.4
+                    }
+
+                ]
+
+            },
+
+            options:{
+
+                responsive:true,
+                maintainAspectRatio:false,
+                resizeDelay:200,
+
+                interaction:{
+                    mode:'index',
+                    intersect:false
+                },
+
+                plugins:{
+
+                    legend:{
+
+                        position:
+                            window.innerWidth < 768
+                            ? 'bottom'
+                            : 'top',
+
+                        labels:{
+
+                            boxWidth:12,
+
+                            font:{
+                                size:
+                                    window.innerWidth < 768
+                                    ? 10
+                                    : 12,
+                                weight:'bold'
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales:{
+
+                    y:{
+
+                        ticks:{
+
+                            callback:function(value){
+                                return "R$ "+value.toFixed(2);
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+        // =========================
+        // TENDÊNCIA
+        // =========================
+
+        function calcularTendencia(dados){
+
+            const inicio = parseFloat(dados[0].bid);
+
+            const fim = parseFloat(dados[dados.length - 1].bid);
+
+            const variacao =
+                ((fim - inicio) / inicio) * 100;
+
+            return {
+
+                alta:variacao >= 0,
+
+                variacao:variacao.toFixed(2),
+
+                ultimo:fim.toFixed(2)
+
+            };
+
+        }
+
+        // =========================
+        // KPI
+        // =========================
+
+        function atualizarKPI(id,tendencia){
+
+            const el = document.getElementById(id);
+
+            el.innerHTML =
+                `${tendencia.alta ? '📈':'📉'}
+                R$ ${tendencia.ultimo}
+                (${tendencia.variacao}%)`;
+
+            el.className =
+                "valor " + (tendencia.alta ? 'alta':'baixa');
+
+        }
+
+        // =========================
+        // API
+        // =========================
+
+        async function puxarDados(dias = 30, btn = null){
+
+            if(btn){
+
+                document
+                    .querySelectorAll('#botoesFiltro button')
+                    .forEach(b => b.classList.remove('active'));
+
+                btn.classList.add('active');
+
+            }
+
+            try{
+
+                const [usd,eur,gbp,jpy] = await Promise.all([
+
+                    fetch(`https://economia.awesomeapi.com.br/json/daily/USD-BRL/${dias}`)
+                    .then(r => r.json()),
+
+                    fetch(`https://economia.awesomeapi.com.br/json/daily/EUR-BRL/${dias}`)
+                    .then(r => r.json()),
+
+                    fetch(`https://economia.awesomeapi.com.br/json/daily/GBP-BRL/${dias}`)
+                    .then(r => r.json()),
+
+                    fetch(`https://economia.awesomeapi.com.br/json/daily/JPY-BRL/${dias}`)
+                    .then(r => r.json())
+
+                ]);
+
+                [usd,eur,gbp,jpy].forEach(arr => arr.reverse());
+
+                chartCambio.data.labels =
+                    usd.map(d =>
+                        new Date(d.timestamp * 1000)
+                        .toLocaleDateString('pt-BR')
+                    );
+
+                const moedas = [
+
+                    {
+                        nome:'USD',
+                        dados:usd,
+                        corAlta:'#27ae60',
+                        corBaixa:'#e74c3c'
+                    },
+
+                    {
+                        nome:'EUR',
+                        dados:eur,
+                        corAlta:'#2980b9',
+                        corBaixa:'#c0392b'
+                    },
+
+                    {
+                        nome:'GBP',
+                        dados:gbp,
+                        corAlta:'#8e44ad',
+                        corBaixa:'#e74c3c'
+                    },
+
+                    {
+                        nome:'JPY',
+                        dados:jpy,
+                        corAlta:'#f39c12',
+                        corBaixa:'#c0392b'
+                    }
+
+                ];
+
+                moedas.forEach((m,i) => {
+
+                    const tendencia =
+                        calcularTendencia(m.dados);
+
+                    const cor =
+                        tendencia.alta
+                        ? m.corAlta
+                        : m.corBaixa;
+
+                    chartCambio.data.datasets[i].data =
+                        m.dados.map(d => parseFloat(d.bid));
+
+                    chartCambio.data.datasets[i].borderColor = cor;
+
+                    chartCambio.data.datasets[i].backgroundColor =
+                        cor + '33';
+
+                    chartCambio.data.datasets[i].label =
+                        `${m.nome}
+                        ${tendencia.alta ? '📈':'📉'}
+                        ${tendencia.variacao}%`;
+
+                });
+
+                chartCambio.update();
+
+                // ÚLTIMA API
+
+                const ultimoTimestamp =
+                    usd[usd.length - 1].timestamp;
+
+                document.getElementById('ultimaAtualizacao').innerText =
+                    new Date(ultimoTimestamp * 1000)
+                    .toLocaleString('pt-BR');
+
+                // KPI
+
+                atualizarKPI('usdKpi', calcularTendencia(usd));
+                atualizarKPI('eurKpi', calcularTendencia(eur));
+                atualizarKPI('gbpKpi', calcularTendencia(gbp));
+                atualizarKPI('jpyKpi', calcularTendencia(jpy));
+
+                // STATUS
+
+                const altas = moedas
+                    .filter(m => calcularTendencia(m.dados).alta)
+                    .map(m => m.nome);
+
+                const baixas = moedas
+                    .filter(m => !calcularTendencia(m.dados).alta)
+                    .map(m => m.nome);
+
+                document.getElementById('status').innerHTML = `
+                    ✅ Dados sincronizados |
+                    📈 Alta: ${altas.join(', ')}
+                    |
+                    📉 Baixa: ${baixas.join(', ')}
+                `;
+
+            }catch(erro){
+
+                console.error(erro);
+
+                document.getElementById('status').innerHTML =
+                    "❌ Erro ao atualizar dados";
+
+            }
+
+        }
+
+        // =========================
+        // PIB GLOBAL
+        // =========================
+
+        new Chart(
+
+            document.getElementById('chartPIB'),
+
+            {
+
+                type:'bar',
+
+                data:{
+
+                    labels:['EUA','Brasil','Zona do Euro','Reino Unido','Japão'],
+
+                    datasets:[
+
+                        {
+                            label:'2024',
+                            data:[28.7,2.2,19.4,3.3,4.2],
+                            backgroundColor:'#95a5a6'
+                        },
+
+                        {
+                            label:'2025',
+                            data:[29.5,2.3,19.8,3.5,4.3],
+                            backgroundColor:'#3498db'
+                        },
+
+                        {
+                            label:'2026',
+                            data:[30.4,2.4,20.1,3.7,4.4],
+                            backgroundColor:'#27ae60'
+                        }
+
+                    ]
+
+                },
+
+                options:{
+
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    resizeDelay:200
+
+                }
+
+            }
+
+        );
+
+        // =========================
+        // TRANSAÇÕES CORRENTES
+        // =========================
+
+        new Chart(
+
+            document.getElementById('chartBalanca'),
+
+            {
+
+                type:'bar',
+
+                data:{
+
+                    labels:['EUA','Brasil','Zona do Euro','Reino Unido','Japão'],
+
+                    datasets:[
+
+                        {
+                            label:'2024',
+                            data:[-750,45,420,-90,180],
+                            backgroundColor:'#95a5a6'
+                        },
+
+                        {
+                            label:'2025',
+                            data:[-800,55,450,-85,200],
+                            backgroundColor:'#3498db'
+                        },
+
+                        {
+                            label:'2026',
+                            data:[-820,60,470,-80,220],
+                            backgroundColor:'#f39c12'
+                        }
+
+                    ]
+
+                },
+
+                options:{
+
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    resizeDelay:200
+
+                }
+
+            }
+
+        );
+
+        // =========================
+        // AUTO LOAD
+        // =========================
+
+        window.onload = () => {
+
+            puxarDados();
+
+            setInterval(() => {
+
+                puxarDados();
+
+            },60000);
+
+        };
+
+    </script>
+
+</body>
+
+</html>
